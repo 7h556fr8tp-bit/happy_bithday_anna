@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Подарок для Анны</title>
+  <!-- Подключаем красивые шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* Сброс и базовые стили */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1);
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* --- Плавающие сердечки (фон) --- */
+    .hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .heart {
+      position: absolute;
+      bottom: -50px;
+      font-size: 24px;
+      color: #e91e63;
+      opacity: 0.6;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* --- Основной контейнер --- */
+    .frame-container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 20px;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-family: 'Marck Script', cursive;
+      font-size: 2.5rem;
+      color: #ad1457;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(255,255,255,0.6);
+    }
+
+    /* --- Рамка для фото (стиль полароид) --- */
+    .photo-frame {
+      background: #fff;
+      padding: 15px 15px 40px 15px;
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.1);
+      display: inline-block;
+      transform: rotate(-1deg);
+      transition: transform 0.3s ease;
+    }
+    .photo-frame:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    .photo-frame img {
+      width: 400px;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .photo-frame img.fade-out {
+      opacity: 0;
+    }
+
+    .caption {
+      font-family: 'Marck Script', cursive;
+      font-size: 1.5rem;
+      color: #666;
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    /* --- Кнопка музыки --- */
+    .music-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #e91e63;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .music-btn:hover {
+      transform: scale(1.1);
+      background: #fce4ec;
+    }
+    .music-btn.playing {
+      background: #e91e63;
+      color: #fff;
+    }
+
+    /* --- Секретная кнопка (сердечко) --- */
+    .secret-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #e91e63;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: all 0.2s ease;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(233, 30, 99, 0.4); }
+
+70% { box-shadow: 0 0 0 15px rgba(233, 30, 99, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(233, 30, 99, 0); }
+    }
+    .secret-btn:hover {
+      transform: scale(1.1);
+      background: #fce4ec;
+    }
+
+    /* --- Модальное окно с секретом --- */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 15px;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      animation: scaleIn 0.3s ease;
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #aaa;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .close:hover {
+      color: #e91e63;
+    }
+    #secret-message {
+      font-family: 'Marck Script', cursive;
+      font-size: 1.6rem;
+      color: #ad1457;
+      line-height: 1.5;
+    }
+
+    /* --- Адаптивность для телефонов --- */
+    @media (max-width: 500px) {
+      .photo-frame img {
+        width: 280px;
+        height: 210px;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Контейнер для плавающих сердечек (заполняется через JS) -->
+  <div class="hearts" id="hearts"></div>
+
+  <!-- Основной контент -->
+  <div class="frame-container">
+    <h1>Для любимой Ани</h1>
+    <div class="photo-frame">
+      <img id="photo" src="" alt="Фото">
+    </div>
+    <p class="caption">С любовью ❤️ </p>
+  </div>
+
+  <!-- Кнопка включения/выключения музыки -->
+  <button id="music-btn" class="music-btn" aria-label="Включить музыку">🎵 </button>
+
+  <!-- Аудиоплеер (замените src на свой файл) -->
+  <audio id="bg-music" loop>
+    <source src="song.mp3" type="">
+  </audio>
+
+  <!-- Секретная кнопка -->
+  <button id="secret-btn" class="secret-btn" aria-label="Открыть секрет">❤️ </button>
+
+  <!-- Модальное окно с секретным сообщением -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <p id="secret-message">
+        Дорогая Аня!<br>
+        Ты — самый добрый и заботливый человек на свете.<br>
+        Спасибо за твоё тепло, поддержку и вкусные пироги.<br>
+        Этот маленький сюрприз — для тебя!<br>
+        ❤️ 
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // ==================== НАСТРОЙКИ ====================
+    // Замените эти ссылки на свои фотографии (можно использовать локальные пути или URL)
+    const photos = [
+      'foto.jpg'
+      
+    ];
+
+    // Интервал смены фото (в миллисекундах)
+    const slideshowInterval = 4000;
+    // ===================================================
+
+    // --- 1. Слайд-шоу с плавным переходом ---
+    const photoEl = document.getElementById('photo');
+    let currentIndex = 0;
+
+    function changePhoto() {
+      // Плавно скрываем текущее фото
+      photoEl.classList.add('fade-out');
+      setTimeout(() => {
+        // Меняем источник
+        currentIndex = (currentIndex + 1) % photos.length;
+        photoEl.src = photos[currentIndex];
+        // Когда новое фото загрузится, убираем прозрачность
+        photoEl.onload = () => {
+          photoEl.classList.remove('fade-out');
+        };
+      }, 800); // Должно совпадать с transition в CSS
+    }
+
+    // Устанавливаем первое фото
+    photoEl.src = photos[0];
+
+// Запускаем автоматическую смену
+    setInterval(changePhoto, slideshowInterval);
+
+    // --- 2. Управление музыкой ---
+    const musicBtn = document.getElementById('music-btn');
+    const audio = document.getElementById('bg-music');
+    let isPlaying = false;
+
+    musicBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        audio.pause();
+        musicBtn.textContent = '🎵 ';
+        musicBtn.classList.remove('playing');
+      } else {
+        audio.play().catch(e => console.log('Автовоспроизведение заблокировано:', e));
+        musicBtn.textContent = '🔇 ';
+        musicBtn.classList.add('playing');
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // --- 3. Секретное сообщение (модальное окно) ---
+    const secretBtn = document.getElementById('secret-btn');
+    const modal = document.getElementById('modal');
+    const closeBtn = document.querySelector('.close');
+
+    secretBtn.addEventListener('click', () => {
+      modal.classList.add('show');
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.classList.remove('show');
+    });
+
+    // Закрытие по клику вне окна
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('show');
+      }
+    });
+
+    // --- 4. Генерация плавающих сердечек ---
+    const heartsContainer = document.getElementById('hearts');
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = ['❤️ ', '💖 ', '💕 ', '💗 ', '💓 '][Math.floor(Math.random() * 5)];
+      // Случайное положение по горизонтали
+      heart.style.left = Math.random() * 100 + 'vw';
+      // Случайный размер
+      heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+      // Случайная длительность анимации
+      heart.style.animationDuration = (Math.random() * 8 + 6) + 's';
+      // Случайная задержка
+      heart.style.animationDelay = Math.random() * 5 + 's';
+      // Случайная прозрачность
+      heart.style.opacity = Math.random() * 0.5 + 0.3;
+
+      heartsContainer.appendChild(heart);
+
+      // Удаляем сердечко после завершения анимации, чтобы не засорять DOM
+      setTimeout(() => {
+        heart.remove();
+      }, 15000); // Чуть больше максимальной длительности
+    }
+
+    // Создаём сердечки каждые 800 мс
+    setInterval(createHeart, 800);
+
+    // Создаём несколько сердечек сразу при загрузке
+    for (let i = 0; i < 10; i++) {
+      setTimeout(createHeart, i * 300);
+    }
+  </script>
+</body>
+</html>
+
+
+
